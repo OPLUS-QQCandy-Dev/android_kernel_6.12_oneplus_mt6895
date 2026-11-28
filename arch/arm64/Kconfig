@@ -2338,6 +2338,40 @@ endmenu # "Kernel Features"
 
 menu "Boot options"
 
+config MTK_EMBED_BOARD_DTB
+	bool "Embed a pre-merged board DTB and override LK FDT at boot"
+	depends on OF
+	help
+	  MediaTek LK bootchains hand the kernel their own Android device tree.
+	  This option embeds a pre-merged .dtb file (no dtc at build time) and
+	  replaces initial_boot_params with it right after
+	  setup_machine_fdt(). LK's runtime-injected properties and
+	  /reserved-memory children are copied over first.
+
+config MTK_EMBED_BOARD_DTB_PATH
+	string "Path of the pre-merged DTB, relative to the kernel tree"
+	depends on MTK_EMBED_BOARD_DTB
+	default "arch/arm64/boot/dts/mediatek/qqcandy-merged.dtb"
+	help
+	  The file is copied to arch/arm64/kernel/board-embed.dtb and .incbin'ed.
+	  It must be a ready-to-use flattened DT (merge your base + overlays on
+	  the host with fdtoverlay first); the kernel build does not run dtc.
+
+config MTK_EMBED_DTB_LK_FDT_DUMP
+	bool "Keep a copy of LK's FDT and expose it at /sys/kernel/mtk_lk_fdt"
+	depends on MTK_EMBED_BOARD_DTB
+	help
+	  Saves the FDT LK passed us (post-LK FDT) into a static buffer, readable
+	  as a binary sysfs attribute. Needed to recover the real device tree on
+	  boards without UART.
+
+config MTK_EMBED_DTB_LK_FDT_MAX_KB
+	int "Max size of the saved LK FDT (KiB)"
+	depends on MTK_EMBED_DTB_LK_FDT_DUMP
+	default 1024
+	range 64 4096
+
+
 config ARM64_ACPI_PARKING_PROTOCOL
 	bool "Enable support for the ARM64 ACPI parking protocol"
 	depends on ACPI

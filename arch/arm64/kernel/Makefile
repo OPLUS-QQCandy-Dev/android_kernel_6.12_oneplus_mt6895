@@ -75,6 +75,15 @@ obj-$(CONFIG_COMPAT_VDSO)		+= vdso32-wrap.o
 $(obj)/vdso-wrap.o: $(obj)/vdso/vdso.so
 $(obj)/vdso32-wrap.o: $(obj)/vdso32/vdso.so
 
+# Embedded board DTB (v2): the DTB is a pre-merged file in the tree; the build
+# only copies it and .incbin's it. No dtc, no $(DTC) dependency.
+obj-$(CONFIG_MTK_EMBED_BOARD_DTB)		+= mtk_embed_dtb.o mtk_embed_merge.o board_dtb.o
+$(obj)/board-embed.dtb: $(srctree)/$(CONFIG_MTK_EMBED_BOARD_DTB_PATH)
+	$(Q)cp -f $< $@
+$(obj)/board_dtb.o: $(obj)/board-embed.dtb
+targets += board-embed.dtb board_dtb.o
+
+
 obj-y					+= probes/
 obj-y					+= head.o
 extra-y					+= vmlinux.lds
