@@ -12,6 +12,7 @@
 #include <linux/elfnote-lto.h>
 #include <linux/export.h>
 #include <linux/init.h>
+#include <linux/string.h>
 #include <linux/printk.h>
 #include <linux/uts.h>
 #include <linux/utsname.h>
@@ -52,3 +53,20 @@ const char linux_banner[] __weak;
 #include "version-timestamp.c"
 
 EXPORT_SYMBOL_GPL(init_uts_ns);
+
+/*
+ * qqcandy: Android 15 userspace libvintf rejects GKI tags above android15 and
+ * LOG(FATAL)s in RuntimeInfo::gkiAndroidReleaseToLevel(). Present the android15
+ * level to userspace, while keeping UTS_RELEASE (module vermagic) untouched.
+ */
+static int __init qqcandy_uts_release_compat(void)
+{
+	char *release = init_uts_ns.name.release;
+	char *tag = strstr(release, "-android16-");
+
+	if (tag)
+		memcpy(tag, "-android15-", sizeof("-android15-") - 1);
+	return 0;
+}
+early_initcall(qqcandy_uts_release_compat);
+
