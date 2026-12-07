@@ -355,8 +355,10 @@ static void __init mfdt_merge_renamed_props(struct mfdt_ctx *c, const char *lk_p
 		int len;
 
 		val = fdt_getprop(c->lk, lk, props[i], &len);
-		if (val)
-			mfdt_status(c, fdt_setprop(c->dst, d, props[i], val, len));
+		if (val && !mfdt_status(c, fdt_setprop(c->dst, d, props[i], val, len))) {
+			if (mfdt_is_refprop(props[i]))
+				mfdt_record(c, d, props[i]);
+		}
 	}
 }
 
@@ -518,6 +520,36 @@ static void __init mfdt_merge_platform_handoff(struct mfdt_ctx *c)
 	mfdt_merge_renamed_props(c, "/met/met_res_ram/met_res_ram_mcupm",
 				 "/met/met-res-ram/met-res-ram-mcupm",
 				 met_start_props, ARRAY_SIZE(met_start_props));
+
+	/* Normal-boot coprocessor / SPM / CCU / ADSP handoffs */
+	{
+		static const char *const gpueb_props[] = {
+			"gpueb_mem_addr", "gpueb_mem_size",
+		};
+		static const char *const sleep_props[] = { "spmfw_version" };
+		static const char *const ccu_props[] = {
+			"ccu_emiStatus", "ccu_sramSize", "ccu_sramOffset",
+			"ccu_dramSize", "ccu_dramAddr", "ccu_emiRegion",
+		};
+		static const char *const adsp_shared_props[] = { "shared_memory" };
+		static const char *const adsp_sys_props[] = { "system" };
+		static const char *const memregion_props[] = { "memory-region" };
+
+		mfdt_merge_compatible_props(c, "/soc/gpueb@13c00000", "mediatek,gpueb",
+					    gpueb_props, ARRAY_SIZE(gpueb_props));
+		mfdt_merge_compatible_props(c, "/sleep@1C001000", "mediatek,sleep",
+					    sleep_props, ARRAY_SIZE(sleep_props));
+		mfdt_merge_renamed_props(c, "/ccu_rproc@1b080000", "/soc/ccu_rproc@1b080000",
+					 ccu_props, ARRAY_SIZE(ccu_props));
+		mfdt_merge_compatible_props(c, "/soc/adspsys@1e000000", "mediatek,mt6895-adspsys",
+					    adsp_shared_props, ARRAY_SIZE(adsp_shared_props));
+		mfdt_merge_renamed_props(c, "/soc/adsp_core0@1e020000", "/soc/adsp-core0@1e020000",
+					 adsp_sys_props, ARRAY_SIZE(adsp_sys_props));
+		mfdt_merge_renamed_props(c, "/soc/adsp_core1@1e090000", "/soc/adsp-core1@1e090000",
+					 adsp_sys_props, ARRAY_SIZE(adsp_sys_props));
+		mfdt_merge_renamed_props(c, "/snd_audio_dsp", "/snd-audio-dsp",
+					 memregion_props, ARRAY_SIZE(memregion_props));
+	}
 }
 
 int __init mfdt_merge(void *dst, const void *lk, size_t capacity, struct mfdt_stats *st)
