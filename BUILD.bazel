@@ -1689,6 +1689,8 @@ ddk_headers(
         "drivers/pinctrl/pinctrl-utils.h",
         "drivers/pinctrl/pinmux.h",
         "drivers/gpio/gpiolib.h",
+        "drivers/devfreq/governor.h",
+        "drivers/rpmsg/rpmsg_internal.h",
         "sound/usb/card.h",
         "sound/usb/helper.h",
         "sound/usb/pcm.h",
