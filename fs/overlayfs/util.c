@@ -63,9 +63,7 @@ struct dentry *ovl_workdir(struct dentry *dentry)
 
 const struct cred *ovl_override_creds(struct super_block *sb)
 {
-	struct ovl_fs *ofs = OVL_FS(sb);
-
-	return override_creds(ofs->creator_cred);
+	return override_creds(ovl_creds(sb));
 }
 
 /*

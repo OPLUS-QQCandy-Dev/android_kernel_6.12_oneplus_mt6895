@@ -5,6 +5,7 @@
  */
 
 #include <linux/kernel.h>
+#include <linux/cred.h>
 #include <linux/uuid.h>
 #include <linux/fs.h>
 #include <linux/fsverity.h>
@@ -432,7 +433,9 @@ const struct cred *ovl_override_creds(struct super_block *sb);
 
 static inline const struct cred *ovl_creds(struct super_block *sb)
 {
-	return OVL_FS(sb)->creator_cred;
+	struct ovl_fs *ofs = OVL_FS(sb);
+
+	return ofs->config.override_creds ? ofs->creator_cred : current_cred();
 }
 
 int ovl_can_decode_fh(struct super_block *sb);
